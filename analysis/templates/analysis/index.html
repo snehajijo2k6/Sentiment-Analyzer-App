@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentiment Analyzer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.78);
+      --card: #f8fafc;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --border: rgba(148, 163, 184, 0.22);
+      --shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.26), transparent 35%),
+        radial-gradient(circle at top right, rgba(34, 197, 94, 0.2), transparent 30%),
+        linear-gradient(160deg, #020617 0%, #0f172a 50%, #111827 100%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(960px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero, .panel {
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 40px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.6));
+    }
+
+    .panel {
+      padding: 28px;
+      background: rgba(248, 250, 252, 0.96);
+      color: #0f172a;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      max-width: 8ch;
+    }
+
+    .lead {
+      margin: 20px 0 0;
+      max-width: 34ch;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .meta {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .meta div {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .meta span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      resize: vertical;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid #cbd5e1;
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1.6;
+      background: #fff;
+      color: #0f172a;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .ghost {
+      background: transparent;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .status {
+      margin-top: 18px;
+      min-height: 24px;
+      color: #475569;
+      font-size: 0.96rem;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid #e2e8f0;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .positive { background: rgba(34, 197, 94, 0.14); color: #166534; }
+    .negative { background: rgba(239, 68, 68, 0.14); color: #991b1b; }
+    .neutral { background: rgba(59, 130, 246, 0.12); color: #1d4ed8; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .stat small {
+      display: block;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      font-size: 1.1rem;
+      color: #0f172a;
+    }
+
+    .placeholder {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hero, .panel {
+        padding: 24px;
+      }
+
+      h1 {
+        max-width: 12ch;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .meta, .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Django • TextBlob • REST API</div>
+      <h1>Sentiment Analyzer</h1>
+      <p class="lead">Paste a sentence, click analyze, and get live sentiment feedback from the Django API.</p>
+
+      <div class="meta">
+        <div>
+          <strong>Fast</strong>
+          <span>TextBlob-powered sentiment scoring.</span>
+        </div>
+        <div>
+          <strong>Simple</strong>
+          <span>One-page interface with a clean result panel.</span>
+        </div>
+        <div>
+          <strong>Live</strong>
+          <span>Uses fetch to call the REST endpoint instantly.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <form id="sentiment-form">
+        <label for="text-input">Enter text</label>
+        <textarea id="text-input" name="text" placeholder="Type something like: I really love this app"></textarea>
+        <div class="actions">
+          <button type="submit" class="primary" id="analyze-button">Analyze sentiment</button>
+          <button type="button" class="ghost" id="sample-button">Use sample text</button>
+        </div>
+      </form>
+
+      <div class="status" id="status">Ready to analyze.</div>
+
+      <div class="result" id="result-card">
+        <div class="result-head">
+          <div>
+            <div class="badge neutral" id="sentiment-badge">Waiting</div>
+          </div>
+        </div>
+        <p class="placeholder" id="result-text">Your result will appear here after you analyze a sentence.</p>
+        <div class="result-grid" id="result-grid" hidden>
+          <div class="stat">
+            <small>Polarity</small>
+            <strong id="polarity-value">0.0000</strong>
+          </div>
+          <div class="stat">
+            <small>Subjectivity</small>
+            <strong id="subjectivity-value">0.0000</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('sentiment-form');
+    const textInput = document.getElementById('text-input');
+    const analyzeButton = document.getElementById('analyze-button');
+    const sampleButton = document.getElementById('sample-button');
+    const statusEl = document.getElementById('status');
+    const sentimentBadge = document.getElementById('sentiment-badge');
+    const resultText = document.getElementById('result-text');
+    const resultGrid = document.getElementById('result-grid');
+    const polarityValue = document.getElementById('polarity-value');
+    const subjectivityValue = document.getElementById('subjectivity-value');
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function setBadge(sentiment) {
+      sentimentBadge.textContent = sentiment;
+      sentimentBadge.className = `badge ${sentiment}`;
+    }
+
+    sampleButton.addEventListener('click', () => {
+      textInput.value = 'This app feels surprisingly good and useful.';
+      textInput.focus();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = textInput.value.trim();
+
+      if (!text) {
+        setStatus('Please enter some text first.');
+        textInput.focus();
+        return;
+      }
+
+      analyzeButton.disabled = true;
+      setStatus('Analyzing...');
+
+      try {
+        const response = await fetch('/api/sentiment/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || 'Unable to analyze the text.');
+        }
+
+        setBadge(data.sentiment);
+        resultText.textContent = `"${data.text}"`;
+        polarityValue.textContent = Number(data.polarity).toFixed(4);
+        subjectivityValue.textContent = Number(data.subjectivity).toFixed(4);
+        resultGrid.hidden = false;
+        setStatus('Analysis complete.');
+      } catch (error) {
+        setBadge('neutral');
+        resultText.textContent = error.message;
+        resultGrid.hidden = true;
+        setStatus('Analysis failed.');
+      } finally {
+        analyzeButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
