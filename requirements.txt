@@ -1,3 +1,9 @@
+<<<<<<< HEAD
 Django>=5.0,<6.0
 djangorestframework>=3.15,<4.0
 textblob>=0.19,<0.20
+=======
+Django>=5.0,<6.0
+djangorestframework>=3.15,<4.0
+textblob>=0.19,<0.20
+>>>>>>> 6083a9abcee55ed15c6174a268a1898e1f550c96
